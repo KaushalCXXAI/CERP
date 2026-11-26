@@ -1,0 +1,116 @@
+@model CERP.Models.StudentListViewModel
+@using System.Linq
+@{
+    ViewBag.Title = Model.PageTitle;
+    ViewBag.PageTitle = Model.PageTitle;
+    string listAction = Model.IsAdmin ? "Index" : "AssignedStudents";
+}
+
+<div class="page-heading">
+    <div>
+        <h2>@Model.PageTitle</h2>
+        <p>@(Model.IsAdmin ? "Manage student records, enrollment details and academic profile." : "Students enrolled in subjects assigned to you.")</p>
+    </div>
+    @if (Model.IsAdmin)
+    {
+        <div class="page-actions">
+            <a class="btn btn-primary" href="@Url.Action("Create", "Student")"><i class="bi bi-person-plus me-1"></i> Add student</a>
+        </div>
+    }
+</div>
+
+@using (Html.BeginForm(listAction, "Student", FormMethod.Get, new { @class = "filter-bar row g-3 align-items-end mb-3" }))
+{
+    <div class="col-md-4">
+        <label class="form-label" for="search">Search</label>
+        <input class="form-control" type="search" id="search" name="search" value="@Model.Search" placeholder="Name or enrollment number" />
+    </div>
+    if (Model.IsAdmin)
+    {
+        <div class="col-md-3">
+            <label class="form-label" for="departmentId">Department</label>
+            @Html.DropDownList("departmentId", new SelectList(Model.Departments, "Value", "Text", Model.DepartmentId), "All departments", new { @class = "form-select", id = "departmentId" })
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="semester">Semester</label>
+            @Html.DropDownList("semester", new SelectList(Model.Semesters, "Value", "Text", Model.Semester), "All", new { @class = "form-select", id = "semester" })
+        </div>
+    }
+    <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i> Search</button>
+        <a class="btn btn-outline-secondary" href="@Url.Action(listAction, "Student")">Reset</a>
+    </div>
+}
+
+<div class="card-soft">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="card-title-sm">Student records</h5>
+            <p class="card-subtitle-sm">@Model.Students.Count record(s) found</p>
+        </div>
+    </div>
+
+    @if (Model.Students.Any())
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Enrollment no.</th>
+                        @if (Model.IsAdmin)
+                        {
+                            <th>Login username</th>
+                        }
+                        <th>Department</th>
+                        <th>Semester</th>
+                        <th>Admission date</th>
+                        <th>Status</th>
+                        <th class="actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var student in Model.Students)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="table-avatar">@student.FullName.Substring(0, 1).ToUpper()</span>
+                                    <div>
+                                        <div class="cell-strong">@student.FullName</div>
+                                        <div class="cell-sub">@student.Email</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="cell-strong">@student.EnrollmentNumber</td>
+                            @if (Model.IsAdmin)
+                            {
+                                <td>@(string.IsNullOrWhiteSpace(student.LoginUsername) ? "No login" : student.LoginUsername)</td>
+                            }
+                            <td>@student.DepartmentName</td>
+                            <td><span class="badge badge-soft">Sem @student.Semester</span></td>
+                            <td>@student.AdmissionDate.ToString("dd MMM yyyy")</td>
+                            <td><span class="status-pill @(student.IsActive ? "active" : "inactive")">@(student.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="actions">
+                                <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Details", "Student", new { id = student.StudentId })" title="View details"><i class="bi bi-eye"></i></a>
+                                @if (Model.IsAdmin)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Edit", "Student", new { id = student.StudentId })" title="Edit"><i class="bi bi-pencil-square"></i></a>
+                                    <a class="btn btn-sm btn-outline-danger" href="@Url.Action("Delete", "Student", new { id = student.StudentId })" title="Delete"><i class="bi bi-trash3"></i></a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="bi bi-person-x"></i>
+            <h5>No students found</h5>
+            <p>Try changing the search text or filters.</p>
+        </div>
+    }
+</div>

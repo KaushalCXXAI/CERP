@@ -1,0 +1,56 @@
+@model CERP.Models.SubjectFormViewModel
+@{
+    ViewBag.Title = Model.PageTitle;
+    ViewBag.PageTitle = Model.PageTitle;
+    string formAction = Model.Subject != null && Model.Subject.SubjectId > 0 ? "Edit" : "Create";
+}
+
+<div class="page-heading">
+    <div>
+        <h2>@Model.PageTitle</h2>
+        <p>Assign a faculty member to make the subject available for attendance and marks.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Subject")"><i class="bi bi-arrow-left me-1"></i> Back to subjects</a>
+</div>
+
+@using (Html.BeginForm(formAction, "Subject", formAction == "Edit" ? (object)new { id = Model.Subject.SubjectId } : null, FormMethod.Post, new { @class = "card-soft form-card" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card-body">
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2" })
+        @Html.HiddenFor(m => m.Subject.SubjectId)
+
+        <p class="form-section-title">Subject information</p>
+        <div class="row g-3">
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Subject.SubjectCode, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Subject.SubjectCode, new { @class = "form-control", placeholder = "e.g. CS401" })
+                @Html.ValidationMessageFor(m => m.Subject.SubjectCode)
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Subject.SubjectName, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Subject.SubjectName, new { @class = "form-control", placeholder = "Subject name" })
+                @Html.ValidationMessageFor(m => m.Subject.SubjectName)
+            </div>
+            <div class="col-md-4">
+                @Html.LabelFor(m => m.Subject.DepartmentId, new { @class = "form-label" })
+                @Html.DropDownListFor(m => m.Subject.DepartmentId, Model.Departments, "Select department", new { @class = "form-select" })
+                @Html.ValidationMessageFor(m => m.Subject.DepartmentId)
+            </div>
+            <div class="col-md-4">
+                @Html.LabelFor(m => m.Subject.Semester, new { @class = "form-label" })
+                @Html.DropDownListFor(m => m.Subject.Semester, Model.Semesters, "Select semester", new { @class = "form-select" })
+                @Html.ValidationMessageFor(m => m.Subject.Semester)
+            </div>
+            <div class="col-md-4">
+                @Html.LabelFor(m => m.Subject.FacultyId, new { @class = "form-label" })
+                @Html.DropDownListFor(m => m.Subject.FacultyId, Model.Faculties, "Not assigned", new { @class = "form-select" })
+                @Html.ValidationMessageFor(m => m.Subject.FacultyId)
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-transparent border-0 d-flex gap-2 px-4 pb-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i> @Model.SubmitText</button>
+        <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Subject")">Cancel</a>
+    </div>
+}

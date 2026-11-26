@@ -1,0 +1,25 @@
+@model CERP.Models.Notice
+@{
+    ViewBag.Title = "Delete notice";
+    ViewBag.PageTitle = "Delete notice";
+}
+
+<div class="card-soft mx-auto" style="max-width: 620px;">
+    <div class="card-body text-center py-5">
+        <div class="empty-state">
+            <i class="bi bi-exclamation-triangle"></i>
+            <h4>Delete this notice?</h4>
+            <p><strong>@Model.Title</strong> will be permanently removed.</p>
+        </div>
+
+        @using (Html.BeginForm("Delete", "Notice", new { id = Model.NoticeId }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.NoticeId)
+            <div class="d-flex justify-content-center gap-2">
+                <button type="submit" class="btn btn-danger"><i class="bi bi-trash3 me-1"></i> Delete notice</button>
+                <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Notice")">Cancel</a>
+            </div>
+        }
+    </div>
+</div>

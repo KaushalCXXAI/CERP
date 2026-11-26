@@ -1,0 +1,32 @@
+@model CERP.Models.LoginViewModel
+@{
+    ViewBag.Title = "Sign in";
+    Layout = "~/Views/Shared/_LoginLayout.cshtml";
+}
+
+<h1>Welcome back</h1>
+<p class="lead">Sign in with your staff or student account to access the College ERP workspace.</p>
+
+@using (Html.BeginForm("Login", "Account", FormMethod.Post, new { autocomplete = "off" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ReturnUrl)
+    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2" })
+
+    <div class="form-floating mb-3">
+        @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", placeholder = "Username or enrollment number", autofocus = "autofocus", autocomplete = "username" })
+        @Html.LabelFor(m => m.UserName)
+        @Html.ValidationMessageFor(m => m.UserName)
+    </div>
+
+    <div class="form-floating mb-3">
+        @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Password", autocomplete = "current-password" })
+        @Html.LabelFor(m => m.Password)
+        @Html.ValidationMessageFor(m => m.Password)
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100 py-2 mt-2">
+        <i class="bi bi-box-arrow-in-right me-1"></i> Sign in
+    </button>
+}
+

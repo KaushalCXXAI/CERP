@@ -1,0 +1,25 @@
+@model CERP.Models.Faculty
+@{
+    ViewBag.Title = "Delete faculty";
+    ViewBag.PageTitle = "Delete faculty";
+}
+
+<div class="card-soft mx-auto" style="max-width: 620px;">
+    <div class="card-body text-center py-5">
+        <div class="empty-state">
+            <i class="bi bi-exclamation-triangle"></i>
+            <h4>Delete @Model.FacultyName?</h4>
+            <p>The faculty record and its linked login account will be removed. Assigned subjects will become unassigned.</p>
+        </div>
+
+        @using (Html.BeginForm("Delete", "Faculty", new { id = Model.FacultyId }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.FacultyId)
+            <div class="d-flex justify-content-center gap-2">
+                <button type="submit" class="btn btn-danger"><i class="bi bi-trash3 me-1"></i> Delete faculty</button>
+                <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Faculty")">Cancel</a>
+            </div>
+        }
+    </div>
+</div>

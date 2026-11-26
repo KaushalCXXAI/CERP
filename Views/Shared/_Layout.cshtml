@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - College ERP System</title>
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/Content/site.css" rel="stylesheet" />
+</head>
+<body class="app-body">
+    <div class="app-shell">
+        @Html.Partial("_Sidebar")
+        <div class="app-main">
+            @Html.Partial("_Topbar")
+            <main class="app-content">
+                @Html.Partial("_Alerts")
+                @RenderBody()
+            </main>
+            <footer class="app-footer">
+                <span>© @DateTime.Today.Year College ERP System</span>
+                <span>Built for academic administration</span>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/Scripts/jquery-3.7.1.min.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

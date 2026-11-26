@@ -1,0 +1,38 @@
+@model CERP.Models.Student
+@{
+    ViewBag.Title = "Student details";
+    ViewBag.PageTitle = "Student details";
+}
+
+<div class="page-heading">
+    <div>
+        <h2>@Model.FullName</h2>
+        <p>@Model.EnrollmentNumber · @Model.DepartmentName · Semester @Model.Semester</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Student")"><i class="bi bi-arrow-left me-1"></i> Back to list</a>
+        @if (CERP.Filters.SessionManager.Current.IsAdmin)
+        {
+            <a class="btn btn-primary" href="@Url.Action("Edit", "Student", new { id = Model.StudentId })"><i class="bi bi-pencil-square me-1"></i> Edit student</a>
+        }
+    </div>
+</div>
+
+<div class="card-soft">
+    <div class="card-header">
+        <h5 class="card-title-sm">Student profile</h5>
+        <p class="card-subtitle-sm">Record ID @Model.StudentId</p>
+    </div>
+    <div class="card-body">
+        <div class="detail-grid">
+            <div class="detail-item"><div class="detail-label">Enrollment number</div><div class="detail-value">@Model.EnrollmentNumber</div></div>
+            <div class="detail-item"><div class="detail-label">Full name</div><div class="detail-value">@Model.FullName</div></div>
+            <div class="detail-item"><div class="detail-label">Email</div><div class="detail-value">@Model.Email</div></div>
+            <div class="detail-item"><div class="detail-label">Phone</div><div class="detail-value">@Model.Phone</div></div>
+            <div class="detail-item"><div class="detail-label">Department</div><div class="detail-value">@Model.DepartmentName</div></div>
+            <div class="detail-item"><div class="detail-label">Semester</div><div class="detail-value">@Model.Semester</div></div>
+            <div class="detail-item"><div class="detail-label">Admission date</div><div class="detail-value">@Model.AdmissionDate.ToString("dd MMM yyyy")</div></div>
+            <div class="detail-item"><div class="detail-label">Status</div><div class="detail-value"><span class="status-pill @(Model.IsActive ? "active" : "inactive")">@(Model.IsActive ? "Active" : "Inactive")</span></div></div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,88 @@
+@model CERP.Models.StudentFormViewModel
+@{
+    ViewBag.Title = Model.PageTitle;
+    ViewBag.PageTitle = Model.PageTitle;
+    string formAction = Model.Student != null && Model.Student.StudentId > 0 ? "Edit" : "Create";
+}
+
+<div class="page-heading">
+    <div>
+        <h2>@Model.PageTitle</h2>
+        <p>Fields marked with an asterisk are required.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Student")"><i class="bi bi-arrow-left me-1"></i> Back to students</a>
+</div>
+
+@using (Html.BeginForm(formAction, "Student", formAction == "Edit" ? (object)new { id = Model.Student.StudentId } : null, FormMethod.Post, new { @class = "card-soft form-card" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card-body">
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2" })
+        @Html.HiddenFor(m => m.Student.StudentId)
+        @Html.HiddenFor(m => m.Student.UserId)
+
+        <p class="form-section-title">Basic information</p>
+        <div class="row g-3">
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Student.EnrollmentNumber, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Student.EnrollmentNumber, new { @class = "form-control", placeholder = "e.g. 2026CSE001" })
+                @Html.ValidationMessageFor(m => m.Student.EnrollmentNumber)
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Student.FullName, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Student.FullName, new { @class = "form-control", placeholder = "Student full name" })
+                @Html.ValidationMessageFor(m => m.Student.FullName)
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Student.Email, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Student.Email, new { @class = "form-control", placeholder = "student@college.edu" })
+                @Html.ValidationMessageFor(m => m.Student.Email)
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Student.Phone, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Student.Phone, new { @class = "form-control", placeholder = "10-digit phone number" })
+                @Html.ValidationMessageFor(m => m.Student.Phone)
+            </div>
+        </div>
+
+        <p class="form-section-title mt-4">Academic information</p>
+        <div class="row g-3">
+            <div class="col-md-4">
+                @Html.LabelFor(m => m.Student.DepartmentId, new { @class = "form-label" })
+                @Html.DropDownListFor(m => m.Student.DepartmentId, Model.Departments, "Select department", new { @class = "form-select" })
+                @Html.ValidationMessageFor(m => m.Student.DepartmentId)
+            </div>
+            <div class="col-md-4">
+                @Html.LabelFor(m => m.Student.Semester, new { @class = "form-label" })
+                @Html.DropDownListFor(m => m.Student.Semester, Model.Semesters, "Select semester", new { @class = "form-select" })
+                @Html.ValidationMessageFor(m => m.Student.Semester)
+            </div>
+            <div class="col-md-4">
+                @Html.LabelFor(m => m.Student.AdmissionDate, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Student.AdmissionDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                @Html.ValidationMessageFor(m => m.Student.AdmissionDate)
+            </div>
+        </div>
+
+        <p class="form-section-title mt-4">System login (optional)</p>
+        <div class="row g-3">
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Student.LoginUsername, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Student.LoginUsername, new { @class = "form-control", placeholder = "e.g. 2023CSE001", autocomplete = "off" })
+                @Html.ValidationMessageFor(m => m.Student.LoginUsername)
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Student.LoginPassword, new { @class = "form-label" })
+                @Html.PasswordFor(m => m.Student.LoginPassword, new { @class = "form-control", placeholder = "Minimum 8 characters", autocomplete = "new-password" })
+                @Html.ValidationMessageFor(m => m.Student.LoginPassword)
+            </div>
+            <div class="col-12">
+                <p class="text-muted mb-0" style="font-size:12px;">Leave both fields blank to create a student without a portal login. When editing, leave the password blank to keep the existing password. The enrollment number makes a convenient username.</p>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-transparent border-0 d-flex gap-2 px-4 pb-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i> @Model.SubmitText</button>
+        <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Student")">Cancel</a>
+    </div>
+}

@@ -1,0 +1,147 @@
+@model CERP.Models.AttendanceListViewModel
+@using System.Linq
+@{
+    ViewBag.Title = "Attendance";
+    ViewBag.PageTitle = "Attendance";
+}
+
+<div class="page-heading">
+    <div>
+        <h2>Attendance records</h2>
+        <p>Review saved attendance and calculate attendance percentages.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" href="@Url.Action("Mark", "Attendance")"><i class="bi bi-check2-square me-1"></i> Mark attendance</a>
+    </div>
+</div>
+
+@using (Html.BeginForm("Index", "Attendance", FormMethod.Get, new { @class = "filter-bar row g-3 align-items-end mb-3" }))
+{
+    <div class="col-md-4">
+        <label class="form-label" for="subjectId">Subject</label>
+        @Html.DropDownList("subjectId", new SelectList(Model.Subjects, "Value", "Text", Model.SubjectId), "All subjects", new { @class = "form-select", id = "subjectId" })
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="fromDate">From</label>
+        <input class="form-control" type="date" id="fromDate" name="fromDate" value="@(Model.FromDate.HasValue ? Model.FromDate.Value.ToString("yyyy-MM-dd") : "")" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="toDate">To</label>
+        <input class="form-control" type="date" id="toDate" name="toDate" value="@(Model.ToDate.HasValue ? Model.ToDate.Value.ToString("yyyy-MM-dd") : "")" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="search">Student</label>
+        <input class="form-control" type="search" id="search" name="search" value="@Model.Search" placeholder="Name or enrollment" />
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i> Filter</button>
+        <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Attendance")">Reset</a>
+    </div>
+}
+
+<div class="card-soft mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="card-title-sm">Attendance records</h5>
+            <p class="card-subtitle-sm">@Model.Records.Count record(s) found</p>
+        </div>
+    </div>
+    @if (Model.Records.Any())
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Enrollment no.</th>
+                        <th>Subject</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Attendance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in Model.Records)
+                    {
+                        <tr>
+                            <td class="cell-strong">@record.StudentName</td>
+                            <td>@record.EnrollmentNumber</td>
+                            <td>@record.SubjectName</td>
+                            <td>@record.AttendanceDate.ToString("dd MMM yyyy")</td>
+                            <td><span class="status-pill @(record.Status == "Present" ? "present" : "absent")">@record.Status</span></td>
+                            <td style="min-width:150px;">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span>@record.PresentCount / @record.TotalClasses</span>
+                                    <strong>@record.AttendancePercentage%</strong>
+                                </div>
+                                <div class="progress" style="height:6px;">
+                                    <div class="progress-bar" style="width: @record.AttendancePercentage%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="bi bi-calendar-x"></i>
+            <h5>No attendance records found</h5>
+            <p>Mark attendance for a subject and date to see records here.</p>
+        </div>
+    }
+</div>
+
+<div class="card-soft">
+    <div class="card-header">
+        <h5 class="card-title-sm">Attendance summary by student</h5>
+        <p class="card-subtitle-sm">Percentage = present classes / total classes × 100</p>
+    </div>
+    @if (Model.Summary.Any())
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Enrollment no.</th>
+                        <th>Subject</th>
+                        <th>Classes</th>
+                        <th>Present</th>
+                        <th>Percentage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Summary)
+                    {
+                        <tr>
+                            <td class="cell-strong">@item.StudentName</td>
+                            <td>@item.EnrollmentNumber</td>
+                            <td>@item.SubjectName</td>
+                            <td>@item.TotalClasses</td>
+                            <td>@item.PresentCount</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2" style="min-width:150px;">
+                                    <div class="progress flex-grow-1" style="height:6px;">
+                                        <div class="progress-bar @(item.AttendancePercentage < 75 ? "bg-warning" : "")" style="width: @item.AttendancePercentage%"></div>
+                                    </div>
+                                    <strong style="font-size:12px;">@item.AttendancePercentage%</strong>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="bi bi-bar-chart"></i>
+            <h5>No summary available</h5>
+            <p>Summary data appears after attendance is recorded.</p>
+        </div>
+    }
+</div>

@@ -1,0 +1,99 @@
+@using CERP.Filters
+@{
+    var user = SessionManager.Current;
+    var controller = ViewContext.RouteData.Values["controller"] as string ?? string.Empty;
+    var action = ViewContext.RouteData.Values["action"] as string ?? string.Empty;
+    Func<string, string, string> navClass = (c, a) =>
+        controller.Equals(c, StringComparison.OrdinalIgnoreCase) &&
+        (string.IsNullOrEmpty(a) || action.Equals(a, StringComparison.OrdinalIgnoreCase))
+        ? "nav-link active" : "nav-link";
+    bool isStudent = user != null && user.IsStudent;
+}
+
+<aside class="app-sidebar collapse d-lg-flex" id="appSidebar">
+    <div class="sidebar-brand">
+        <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+        <span class="brand-text">
+            <strong>College ERP</strong>
+            <small>Academic Management</small>
+        </span>
+    </div>
+
+    @if (user != null)
+    {
+        <div class="sidebar-profile">
+            <span class="profile-avatar">@user.FullName.Substring(0, 1).ToUpper()</span>
+            <span class="profile-text">
+                <strong>@user.FullName</strong>
+                <small><span class="role-dot"></span>@user.Role</small>
+            </span>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Main navigation">
+            @if (isStudent)
+            {
+                <p class="nav-caption">My Portal</p>
+                <a class="@navClass("StudentPortal", "Index")" href="@Url.Action("Index", "StudentPortal")">
+                    <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+                </a>
+
+                <p class="nav-caption">Academics</p>
+                <a class="@navClass("StudentPortal", "Attendance")" href="@Url.Action("Attendance", "StudentPortal")">
+                    <i class="bi bi-calendar-check-fill"></i><span>My Attendance</span>
+                </a>
+                <a class="@navClass("StudentPortal", "Marks")" href="@Url.Action("Marks", "StudentPortal")">
+                    <i class="bi bi-journal-check"></i><span>My Marks</span>
+                </a>
+                <a class="@navClass("StudentPortal", "Notices")" href="@Url.Action("Notices", "StudentPortal")">
+                    <i class="bi bi-megaphone-fill"></i><span>Notices</span>
+                </a>
+            }
+            else
+            {
+                <p class="nav-caption">Overview</p>
+                <a class="@navClass("Dashboard", "")" href="@Url.Action("Index", "Dashboard")">
+                    <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+                </a>
+
+                <p class="nav-caption">People &amp; Courses</p>
+                if (user.IsAdmin)
+                {
+                    <a class="@navClass("Student", "")" href="@Url.Action("Index", "Student")">
+                        <i class="bi bi-people-fill"></i><span>Students</span>
+                    </a>
+                    <a class="@navClass("Faculty", "")" href="@Url.Action("Index", "Faculty")">
+                        <i class="bi bi-person-badge-fill"></i><span>Faculty</span>
+                    </a>
+                }
+                else
+                {
+                    <a class="@(controller == "Student" ? "nav-link active" : "nav-link")" href="@Url.Action("AssignedStudents", "Student")">
+                        <i class="bi bi-people-fill"></i><span>My Students</span>
+                    </a>
+                }
+                <a class="@navClass("Subject", "")" href="@Url.Action("Index", "Subject")">
+                    <i class="bi bi-book-fill"></i><span>Subjects</span>
+                </a>
+
+                <p class="nav-caption">Academics</p>
+                <a class="@(controller == "Attendance" && action != "Mark" ? "nav-link active" : "nav-link")" href="@Url.Action("Index", "Attendance")">
+                    <i class="bi bi-calendar-check-fill"></i><span>Attendance</span>
+                </a>
+                <a class="@(controller == "Attendance" && action == "Mark" ? "nav-link active" : "nav-link")" href="@Url.Action("Mark", "Attendance")">
+                    <i class="bi bi-check2-square"></i><span>Mark Attendance</span>
+                </a>
+                <a class="@navClass("Marks", "")" href="@Url.Action("Index", "Marks")">
+                    <i class="bi bi-journal-check"></i><span>Examination Marks</span>
+                </a>
+                <a class="@navClass("Notice", "")" href="@Url.Action("Index", "Notice")">
+                    <i class="bi bi-megaphone-fill"></i><span>Notices</span>
+                </a>
+            }
+        </nav>
+
+        <div class="sidebar-footer">
+            <i class="bi bi-shield-check"></i>
+            <span>@(isStudent ? "Student portal" : "Secure staff portal")</span>
+        </div>
+    }
+</aside>

@@ -1,0 +1,41 @@
+@using CERP.Filters
+@{
+    var user = SessionManager.Current;
+    var title = ViewBag.PageTitle as string ?? ViewBag.Title as string ?? "Dashboard";
+    bool isStudent = user != null && user.IsStudent;
+}
+
+<header class="app-topbar">
+    <div class="topbar-left">
+        <button class="btn btn-light border d-lg-none me-2" type="button" data-bs-toggle="collapse" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-list"></i>
+        </button>
+        <div>
+            <h1 class="topbar-title">@title</h1>
+            <p class="topbar-subtitle">College ERP System</p>
+        </div>
+    </div>
+
+    <div class="topbar-right">
+        <a class="btn btn-icon" href="@Url.Action(isStudent ? "Notices" : "Index", isStudent ? "StudentPortal" : "Notice")" title="View notices" aria-label="View notices">
+            <i class="bi bi-bell"></i>
+        </a>
+        @if (user != null)
+        {
+            <div class="topbar-user">
+                <span class="topbar-avatar">@user.FullName.Substring(0, 1).ToUpper()</span>
+                <span class="topbar-user-text">
+                    <strong>@user.FullName</strong>
+                    <small>@user.Role</small>
+                </span>
+            </div>
+            using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { @class = "d-inline" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-sm btn-outline-danger logout-btn" title="Sign out">
+                    <i class="bi bi-box-arrow-right"></i><span class="d-none d-xl-inline"> Sign out</span>
+                </button>
+            }
+        }
+    </div>
+</header>

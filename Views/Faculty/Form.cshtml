@@ -1,0 +1,69 @@
+@model CERP.Models.FacultyFormViewModel
+@{
+    ViewBag.Title = Model.PageTitle;
+    ViewBag.PageTitle = Model.PageTitle;
+    string formAction = Model.Faculty != null && Model.Faculty.FacultyId > 0 ? "Edit" : "Create";
+}
+
+<div class="page-heading">
+    <div>
+        <h2>@Model.PageTitle</h2>
+        <p>Provide a login username and password to give the faculty member system access.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Faculty")"><i class="bi bi-arrow-left me-1"></i> Back to faculty</a>
+</div>
+
+@using (Html.BeginForm(formAction, "Faculty", formAction == "Edit" ? (object)new { id = Model.Faculty.FacultyId } : null, FormMethod.Post, new { @class = "card-soft form-card" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card-body">
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2" })
+        @Html.HiddenFor(m => m.Faculty.FacultyId)
+        @Html.HiddenFor(m => m.Faculty.UserId)
+
+        <p class="form-section-title">Faculty information</p>
+        <div class="row g-3">
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Faculty.FacultyName, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Faculty.FacultyName, new { @class = "form-control", placeholder = "Faculty full name" })
+                @Html.ValidationMessageFor(m => m.Faculty.FacultyName)
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Faculty.Email, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Faculty.Email, new { @class = "form-control", placeholder = "faculty@college.edu" })
+                @Html.ValidationMessageFor(m => m.Faculty.Email)
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Faculty.Phone, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Faculty.Phone, new { @class = "form-control", placeholder = "10-digit phone number" })
+                @Html.ValidationMessageFor(m => m.Faculty.Phone)
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Faculty.DepartmentId, new { @class = "form-label" })
+                @Html.DropDownListFor(m => m.Faculty.DepartmentId, Model.Departments, "Select department", new { @class = "form-select" })
+                @Html.ValidationMessageFor(m => m.Faculty.DepartmentId)
+            </div>
+        </div>
+
+        <p class="form-section-title mt-4">System login (optional for new faculty)</p>
+        <div class="row g-3">
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Faculty.LoginUsername, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Faculty.LoginUsername, new { @class = "form-control", placeholder = "e.g. faculty5", autocomplete = "off" })
+                @Html.ValidationMessageFor(m => m.Faculty.LoginUsername)
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Faculty.LoginPassword, new { @class = "form-label" })
+                @Html.PasswordFor(m => m.Faculty.LoginPassword, new { @class = "form-control", placeholder = "Minimum 8 characters", autocomplete = "new-password" })
+                @Html.ValidationMessageFor(m => m.Faculty.LoginPassword)
+            </div>
+            <div class="col-12">
+                <p class="text-muted mb-0" style="font-size:12px;">Leave both fields blank to create a faculty record without system access. When editing, leave the password blank to keep the existing password.</p>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-transparent border-0 d-flex gap-2 px-4 pb-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i> @Model.SubmitText</button>
+        <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Faculty")">Cancel</a>
+    </div>
+}

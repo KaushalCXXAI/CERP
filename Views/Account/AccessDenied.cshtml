@@ -1,0 +1,17 @@
+@using CERP.Filters
+@{
+    ViewBag.Title = "Access denied";
+    ViewBag.PageTitle = "Access denied";
+    var user = SessionManager.Current;
+}
+
+<div class="card-soft mx-auto" style="max-width: 620px;">
+    <div class="card-body text-center py-5">
+        <div class="empty-state">
+            <i class="bi bi-shield-lock"></i>
+            <h4>You do not have access to this page</h4>
+            <p>Your current role is not permitted to view the requested module.</p>
+            <a class="btn btn-primary mt-3" href="@Url.Action("Index", user != null && user.IsStudent ? "StudentPortal" : "Dashboard")">Back to dashboard</a>
+        </div>
+    </div>
+</div>

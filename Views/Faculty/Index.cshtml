@@ -1,0 +1,91 @@
+@model CERP.Models.FacultyListViewModel
+@using System.Linq
+@{
+    ViewBag.Title = "Faculty";
+    ViewBag.PageTitle = "Faculty";
+}
+
+<div class="page-heading">
+    <div>
+        <h2>Faculty</h2>
+        <p>Manage teaching staff, departments and login access.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" href="@Url.Action("Create", "Faculty")"><i class="bi bi-person-plus me-1"></i> Add faculty</a>
+    </div>
+</div>
+
+@using (Html.BeginForm("Index", "Faculty", FormMethod.Get, new { @class = "filter-bar row g-3 align-items-end mb-3" }))
+{
+    <div class="col-md-5">
+        <label class="form-label" for="search">Search</label>
+        <input class="form-control" type="search" id="search" name="search" value="@Model.Search" placeholder="Name or email" />
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="departmentId">Department</label>
+        @Html.DropDownList("departmentId", new SelectList(Model.Departments, "Value", "Text", Model.DepartmentId), "All departments", new { @class = "form-select", id = "departmentId" })
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i> Search</button>
+        <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Faculty")">Reset</a>
+    </div>
+}
+
+<div class="card-soft">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="card-title-sm">Faculty records</h5>
+            <p class="card-subtitle-sm">@Model.Faculty.Count record(s) found</p>
+        </div>
+    </div>
+
+    @if (Model.Faculty.Any())
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Faculty member</th>
+                        <th>Department</th>
+                        <th>Phone</th>
+                        <th>Login username</th>
+                        <th>Status</th>
+                        <th class="actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var faculty in Model.Faculty)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="table-avatar">@faculty.FacultyName.Substring(0, 1).ToUpper()</span>
+                                    <div>
+                                        <div class="cell-strong">@faculty.FacultyName</div>
+                                        <div class="cell-sub">@faculty.Email</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@faculty.DepartmentName</td>
+                            <td>@faculty.Phone</td>
+                            <td>@(string.IsNullOrEmpty(faculty.LoginUsername) ? "—" : faculty.LoginUsername)</td>
+                            <td><span class="status-pill @(faculty.IsActive ? "active" : "inactive")">@(faculty.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="actions">
+                                <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Edit", "Faculty", new { id = faculty.FacultyId })" title="Edit"><i class="bi bi-pencil-square"></i></a>
+                                <a class="btn btn-sm btn-outline-danger" href="@Url.Action("Delete", "Faculty", new { id = faculty.FacultyId })" title="Delete"><i class="bi bi-trash3"></i></a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="bi bi-person-x"></i>
+            <h5>No faculty found</h5>
+            <p>Try changing the search text or department filter.</p>
+        </div>
+    }
+</div>

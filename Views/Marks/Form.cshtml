@@ -1,0 +1,51 @@
+@model CERP.Models.MarkFormViewModel
+@{
+    ViewBag.Title = Model.PageTitle;
+    ViewBag.PageTitle = Model.PageTitle;
+    string formAction = Model.Mark != null && Model.Mark.MarkId > 0 ? "Edit" : "Create";
+}
+
+<div class="page-heading">
+    <div>
+        <h2>@Model.PageTitle</h2>
+        <p>Obtained marks cannot be negative or greater than the maximum marks.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Marks")"><i class="bi bi-arrow-left me-1"></i> Back to results</a>
+</div>
+
+@using (Html.BeginForm(formAction, "Marks", formAction == "Edit" ? (object)new { id = Model.Mark.MarkId } : null, FormMethod.Post, new { @class = "card-soft form-card" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card-body">
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2" })
+        @Html.HiddenFor(m => m.Mark.MarkId)
+
+        <p class="form-section-title">Result details</p>
+        <div class="row g-3">
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Mark.StudentId, "Student", new { @class = "form-label" })
+                @Html.DropDownListFor(m => m.Mark.StudentId, Model.Students, "Select student", new { @class = "form-select" })
+                @Html.ValidationMessageFor(m => m.Mark.StudentId)
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Mark.SubjectId, "Subject", new { @class = "form-label" })
+                @Html.DropDownListFor(m => m.Mark.SubjectId, Model.Subjects, "Select subject", new { @class = "form-select" })
+                @Html.ValidationMessageFor(m => m.Mark.SubjectId)
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Mark.MaximumMarks, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Mark.MaximumMarks, new { @class = "form-control", type = "number", step = "0.01", min = "0.01", placeholder = "e.g. 100" })
+                @Html.ValidationMessageFor(m => m.Mark.MaximumMarks)
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Mark.ObtainedMarks, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Mark.ObtainedMarks, new { @class = "form-control", type = "number", step = "0.01", min = "0", placeholder = "e.g. 82" })
+                @Html.ValidationMessageFor(m => m.Mark.ObtainedMarks)
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-transparent border-0 d-flex gap-2 px-4 pb-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i> @Model.SubmitText</button>
+        <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Marks")">Cancel</a>
+    </div>
+}

@@ -1,0 +1,25 @@
+@model CERP.Models.Subject
+@{
+    ViewBag.Title = "Delete subject";
+    ViewBag.PageTitle = "Delete subject";
+}
+
+<div class="card-soft mx-auto" style="max-width: 620px;">
+    <div class="card-body text-center py-5">
+        <div class="empty-state">
+            <i class="bi bi-exclamation-triangle"></i>
+            <h4>Delete @Model.SubjectName?</h4>
+            <p>This will also remove attendance records and marks linked to this subject.</p>
+        </div>
+
+        @using (Html.BeginForm("Delete", "Subject", new { id = Model.SubjectId }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.SubjectId)
+            <div class="d-flex justify-content-center gap-2">
+                <button type="submit" class="btn btn-danger"><i class="bi bi-trash3 me-1"></i> Delete subject</button>
+                <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Subject")">Cancel</a>
+            </div>
+        }
+    </div>
+</div>

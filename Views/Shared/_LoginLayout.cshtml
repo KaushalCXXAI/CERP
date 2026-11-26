@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - College ERP System</title>
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/Content/site.css" rel="stylesheet" />
+</head>
+<body class="login-body">
+    <div class="login-shell">
+        <section class="login-panel">
+            <div class="login-brand">
+                <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+                <span><strong>College ERP</strong><small>Academic Management Suite</small></span>
+            </div>
+            <div class="login-form-wrap">
+                @RenderBody()
+            </div>
+            <p class="login-footer-text">@(ViewBag.LoginFooter ?? "Authorized students and staff access only")</p>
+        </section>
+
+        <section class="login-showcase">
+            <div class="showcase-content">
+                <span class="showcase-kicker">One platform. Complete academic control.</span>
+                <h2>Everything your college needs, in one clear workspace.</h2>
+                <p>Manage students, faculty, subjects, attendance, marks and notices with a consistent and reliable system.</p>
+                <div class="showcase-features">
+                    <div><i class="bi bi-people-fill"></i><span>Student &amp; faculty records</span></div>
+                    <div><i class="bi bi-calendar-check-fill"></i><span>Daily attendance tracking</span></div>
+                    <div><i class="bi bi-journal-check"></i><span>Examination marks</span></div>
+                    <div><i class="bi bi-megaphone-fill"></i><span>College notices</span></div>
+                </div>
+            </div>
+            <div class="showcase-orbit orbit-one"></div>
+            <div class="showcase-orbit orbit-two"></div>
+        </section>
+    </div>
+
+    <script src="~/Scripts/jquery-3.7.1.min.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

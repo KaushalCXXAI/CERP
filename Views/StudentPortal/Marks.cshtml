@@ -1,0 +1,66 @@
+@model CERP.Models.StudentMarksViewModel
+@using System.Linq
+@{
+    ViewBag.Title = "My Marks";
+    ViewBag.PageTitle = "My Marks";
+}
+
+<div class="page-heading">
+    <div>
+        <h2>My marks</h2>
+        <p>Examination marks recorded for your subjects.</p>
+    </div>
+</div>
+
+<div class="card-soft">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="card-title-sm">Subject-wise marks</h5>
+            <p class="card-subtitle-sm">@Model.Marks.Count record(s) found</p>
+        </div>
+    </div>
+    @if (Model.Marks.Any())
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Maximum marks</th>
+                        <th>Obtained marks</th>
+                        <th>Percentage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var mark in Model.Marks)
+                    {
+                        <tr>
+                            <td>
+                                <div class="cell-strong">@mark.SubjectName</div>
+                                <div class="cell-sub">@mark.SubjectCode</div>
+                            </td>
+                            <td>@mark.MaximumMarks</td>
+                            <td class="cell-strong">@mark.ObtainedMarks</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2" style="min-width:150px;">
+                                    <div class="progress flex-grow-1" style="height:6px;">
+                                        <div class="progress-bar" style="width: @mark.Percentage%"></div>
+                                    </div>
+                                    <strong style="font-size:12px;">@mark.Percentage%</strong>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="bi bi-journal-x"></i>
+            <h5>No marks recorded yet</h5>
+            <p>Your results will appear here once faculty enter them.</p>
+        </div>
+    }
+</div>

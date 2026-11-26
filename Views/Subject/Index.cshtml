@@ -1,0 +1,105 @@
+@model CERP.Models.SubjectListViewModel
+@using System.Linq
+@{
+    ViewBag.Title = "Subjects";
+    ViewBag.PageTitle = "Subjects";
+}
+
+<div class="page-heading">
+    <div>
+        <h2>Subjects</h2>
+        <p>@(Model.IsAdmin ? "Manage subjects and assign faculty members." : "Subjects currently assigned to you.")</p>
+    </div>
+    @if (Model.IsAdmin)
+    {
+        <div class="page-actions">
+            <a class="btn btn-primary" href="@Url.Action("Create", "Subject")"><i class="bi bi-plus-lg me-1"></i> Add subject</a>
+        </div>
+    }
+</div>
+
+@using (Html.BeginForm("Index", "Subject", FormMethod.Get, new { @class = "filter-bar row g-3 align-items-end mb-3" }))
+{
+    <div class="col-md-4">
+        <label class="form-label" for="search">Search</label>
+        <input class="form-control" type="search" id="search" name="search" value="@Model.Search" placeholder="Code or subject name" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="departmentId">Department</label>
+        @Html.DropDownList("departmentId", new SelectList(Model.Departments, "Value", "Text", Model.DepartmentId), "All departments", new { @class = "form-select", id = "departmentId" })
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="semester">Semester</label>
+        @Html.DropDownList("semester", new SelectList(Model.Semesters, "Value", "Text", Model.Semester), "All", new { @class = "form-select", id = "semester" })
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i> Search</button>
+        <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Subject")">Reset</a>
+    </div>
+}
+
+<div class="card-soft">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="card-title-sm">Subject list</h5>
+            <p class="card-subtitle-sm">@Model.Subjects.Count subject(s) found</p>
+        </div>
+    </div>
+
+    @if (Model.Subjects.Any())
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Code</th>
+                        <th>Department</th>
+                        <th>Semester</th>
+                        <th>Assigned faculty</th>
+                        @if (Model.IsAdmin)
+                        {
+                            <th class="actions">Actions</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var subject in Model.Subjects)
+                    {
+                        <tr>
+                            <td class="cell-strong">@subject.SubjectName</td>
+                            <td><span class="badge badge-soft">@subject.SubjectCode</span></td>
+                            <td>@subject.DepartmentName</td>
+                            <td>Sem @subject.Semester</td>
+                            <td>
+                                @if (string.IsNullOrEmpty(subject.FacultyName))
+                                {
+                                    <span class="status-pill inactive">Not assigned</span>
+                                }
+                                else
+                                {
+                                    @subject.FacultyName
+                                }
+                            </td>
+                            @if (Model.IsAdmin)
+                            {
+                                <td class="actions">
+                                    <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Edit", "Subject", new { id = subject.SubjectId })" title="Edit"><i class="bi bi-pencil-square"></i></a>
+                                    <a class="btn btn-sm btn-outline-danger" href="@Url.Action("Delete", "Subject", new { id = subject.SubjectId })" title="Delete"><i class="bi bi-trash3"></i></a>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="bi bi-book"></i>
+            <h5>No subjects found</h5>
+            <p>Try changing the search text or filters.</p>
+        </div>
+    }
+</div>

@@ -1,0 +1,178 @@
+@model CERP.Models.DashboardViewModel
+@using System.Linq
+@using CERP.Filters
+@{
+    ViewBag.Title = "Dashboard";
+    ViewBag.PageTitle = "Dashboard";
+    var user = SessionManager.Current;
+}
+
+<div class="page-heading">
+    <div>
+        <h2>Welcome back, @(user == null ? "user" : user.FullName.Split(' ')[0])</h2>
+        <p>Here is a live overview of academic and administrative activity.</p>
+    </div>
+    <div class="page-actions">
+        @if (user != null && user.IsAdmin)
+        {
+            <a class="btn btn-primary" href="@Url.Action("Create", "Student")"><i class="bi bi-person-plus me-1"></i> Add student</a>
+            <a class="btn btn-soft-primary" href="@Url.Action("Mark", "Attendance")"><i class="bi bi-check2-square me-1"></i> Mark attendance</a>
+        }
+        else
+        {
+            <a class="btn btn-primary" href="@Url.Action("Mark", "Attendance")"><i class="bi bi-check2-square me-1"></i> Mark attendance</a>
+        }
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Total students</div>
+                <div class="stat-value">@Model.TotalStudents</div>
+                <div class="stat-note">Active enrollment records</div>
+            </div>
+            <span class="stat-icon blue"><i class="bi bi-people-fill"></i></span>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Total faculty</div>
+                <div class="stat-value">@Model.TotalFaculty</div>
+                <div class="stat-note">Teaching staff records</div>
+            </div>
+            <span class="stat-icon teal"><i class="bi bi-person-badge-fill"></i></span>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Total subjects</div>
+                <div class="stat-value">@Model.TotalSubjects</div>
+                <div class="stat-note">Configured for this term</div>
+            </div>
+            <span class="stat-icon violet"><i class="bi bi-book-fill"></i></span>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Notices</div>
+                <div class="stat-value">@Model.TotalNotices</div>
+                <div class="stat-note">Published for the college</div>
+            </div>
+            <span class="stat-icon amber"><i class="bi bi-megaphone-fill"></i></span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card-soft h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="card-title-sm">Attendance overview</h5>
+                    <p class="card-subtitle-sm">Calculated from all recorded classes</p>
+                </div>
+                <span class="badge badge-soft rounded-pill">@Model.TotalClasses classes</span>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-end justify-content-between mb-2">
+                    <div>
+                        <div class="stat-label">Overall attendance</div>
+                        <div class="stat-value" style="font-size: 32px;">@Model.AttendancePercentage%</div>
+                    </div>
+                    <div class="text-end">
+                        <span class="status-pill present">@Model.PresentClasses present</span>
+                        <span class="status-pill absent ms-2">@Model.AbsentClasses absent</span>
+                    </div>
+                </div>
+                <div class="progress" role="progressbar" aria-valuenow="@Model.AttendancePercentage" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar" style="width: @Model.AttendancePercentage%"></div>
+                </div>
+                <p class="text-muted mt-3 mb-0" style="font-size: 12px;">
+                    Percentage = present classes / total classes × 100. Records update as soon as faculty save attendance.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card-soft h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="card-title-sm">Quick actions</h5>
+                    <p class="card-subtitle-sm">Jump to a common task</p>
+                </div>
+            </div>
+            <div class="card-body d-grid gap-2">
+                <a class="quick-link" href="@Url.Action("Mark", "Attendance")">
+                    <i class="bi bi-check2-square"></i>
+                    <span><strong>Mark attendance</strong><small>Select a subject and date</small></span>
+                </a>
+                <a class="quick-link" href="@Url.Action("Create", "Marks")">
+                    <i class="bi bi-journal-plus"></i>
+                    <span><strong>Enter examination marks</strong><small>Record or update subject results</small></span>
+                </a>
+                @if (user != null && user.IsAdmin)
+                {
+                    <a class="quick-link" href="@Url.Action("Create", "Notice")">
+                        <i class="bi bi-megaphone"></i>
+                        <span><strong>Publish a notice</strong><small>Share information with the college</small></span>
+                    </a>
+                }
+                else
+                {
+                    <a class="quick-link" href="@Url.Action("Index", "Notice")">
+                        <i class="bi bi-megaphone"></i>
+                        <span><strong>Read notices</strong><small>See the latest announcements</small></span>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-12">
+        <div class="card-soft">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="card-title-sm">Recent notices</h5>
+                    <p class="card-subtitle-sm">Latest announcements from the college</p>
+                </div>
+                <a class="btn btn-sm btn-soft-primary" href="@Url.Action("Index", "Notice")">View all</a>
+            </div>
+            <div class="card-body">
+                @if (Model.RecentNotices.Any())
+                {
+                    <div class="row g-3">
+                        @foreach (var notice in Model.RecentNotices)
+                        {
+                            <div class="col-md-6 col-xl-4">
+                                <div class="notice-card p-3 h-100" style="background:#fbfcfe; border:1px solid var(--erp-border); border-left:3px solid var(--erp-primary); border-radius:10px;">
+                                    <h6 class="mb-2">@notice.Title</h6>
+                                    <p class="text-muted" style="font-size:12px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;">@notice.Description</p>
+                                    <div class="notice-meta">
+                                        <span><i class="bi bi-calendar3 me-1"></i>@notice.PublishedDate.ToString("dd MMM yyyy")</span>
+                                        <span><i class="bi bi-person me-1"></i>@notice.CreatedBy</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-megaphone"></i>
+                        <h5>No notices published yet</h5>
+                        <p>Recently published notices will appear here.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

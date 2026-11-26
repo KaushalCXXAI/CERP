@@ -1,0 +1,15 @@
+@{
+    ViewBag.Title = "Error";
+    ViewBag.PageTitle = "Something went wrong";
+}
+
+<div class="card-soft mx-auto" style="max-width: 620px;">
+    <div class="card-body text-center py-5">
+        <div class="empty-state">
+            <i class="bi bi-exclamation-octagon"></i>
+            <h4>We could not complete this request</h4>
+            <p>Please try again. If the problem continues, contact the system administrator.</p>
+            <a class="btn btn-primary mt-3" href="@Url.Action("Index", "Dashboard")">Back to dashboard</a>
+        </div>
+    </div>
+</div>
